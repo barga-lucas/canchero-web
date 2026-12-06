@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://barga-lucas.github.io/canchero-web/sitemap.xml
