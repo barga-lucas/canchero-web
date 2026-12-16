@@ -1,0 +1,8 @@
+output/
+.impeccable/
+.playwright-cli/
+# Fuentes de trabajo respaldadas en CANCHERO/ecosistema/canchero-web (privado).
+README.md
+PRODUCT.md
+DESIGN.md
+tests/
