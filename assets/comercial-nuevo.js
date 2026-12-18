@@ -7,6 +7,8 @@
   const collect = demo.querySelector('[data-collect]');
   const reset = demo.querySelector('[data-reset]');
   const record = demo.querySelector('.owner-record');
+  const steps = [...document.querySelectorAll('[data-demo-step]')];
+  let notice = '';
   const occupied = { '1': ['19:00', '22:00'], '2': ['21:00'], '3': ['19:00'] };
   let court = '2';
   let time = '20:00';
@@ -38,12 +40,19 @@
     collect.disabled = state !== 'confirmed';
     collect.textContent = state === 'paid' ? 'Saldo registrado' : 'Simular cobro del saldo';
     record.dataset.state = state;
+    const current = state === 'selection' ? 1 : state === 'confirmed' ? 2 : 3;
+    steps.forEach(step => {
+      const n = Number(step.dataset.demoStep);
+      const done = n < current || state === 'paid';
+      step.classList.toggle('is-done', done);
+      if (n === current && state !== 'paid') step.setAttribute('aria-current', 'step'); else step.removeAttribute('aria-current');
+    });
     write('[data-deposit]', active ? money(deposit) : '—');
     write('[data-balance]', active ? money(state === 'paid' ? 0 : price - deposit) : '—');
     write('[data-total]', active ? money(state === 'paid' ? price : deposit) : '—');
     write('[data-record-status]', state === 'selection' ? 'Esperando la seña de ejemplo' : 'Cancha ' + court + ' · ' + time + (state === 'paid' ? ' · Saldado' : ' · Confirmado'));
     write('[data-feedback]', state === 'selection'
-      ? 'Probá la seña y mirá cómo se actualiza tu registro.'
+      ? (notice || 'Elegí cancha y horario, y después simulá la seña.')
       : state === 'confirmed'
         ? 'Turno confirmado: seña de ' + money(deposit) + '. Ahora probá cobrar el saldo en el registro del dueño.'
         : 'Reserva saldada: ' + money(price) + ' registrados. Así seguís el turno de principio a fin.');
@@ -52,6 +61,7 @@
       : state === 'confirmed'
         ? 'Cuando llega el equipo, registrás lo que falta cobrar.'
         : 'Todo registrado. Esta demo no cobra dinero ni crea reservas reales.');
+    notice = '';
   }
   function updateRecord() {
     record.classList.remove('record-updated');
@@ -59,7 +69,10 @@
   }
   courts.forEach(button => button.addEventListener('click', () => {
     court = button.dataset.court;
-    if (occupied[court].includes(time)) time = '20:00';
+    if (occupied[court].includes(time)) {
+      notice = 'Las ' + time + ' ya están reservadas en la Cancha ' + court + '. Te elegimos las 20:00.';
+      time = '20:00';
+    }
     render();
   }));
   slots.forEach(button => button.addEventListener('click', () => { time = button.dataset.time; render(); }));
