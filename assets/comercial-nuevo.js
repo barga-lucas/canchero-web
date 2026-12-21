@@ -105,3 +105,13 @@
   count.addEventListener('change', updateMessage);
   updateMessage();
 })();
+
+// Cerrar el menú después de elegir una demo sin ocultar el destino.
+(() => {
+  const menu = document.querySelector('.ingresar-control');
+  if (!menu) return;
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); }
+  });
+})();
