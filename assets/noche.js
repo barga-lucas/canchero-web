@@ -6,7 +6,7 @@ const el = (t, p = {}, ...h) => { const e = document.createElement(t); for (cons
 const pesos = (n) => "$" + n.toLocaleString("es-AR"), calma = matchMedia("(prefers-reduced-motion:reduce)");
 let quieto = calma.matches, pausa = false;
 const HORAS = [20, 21, 22, 23], PRECIO = 45000, SENA = 13500, hh = (h) => `${h}:00`;
-const E = { nombre: "", n: 3, encendido: false, eligio: false, cancha: 0, hora: null, paso: "elegir", reserva: null, moviendo: false, bar: [2, 0, 0], cobrado: null, resultado: null, confirmado: false, contado: null, cerrada: false };
+const E = { nombre: "", n: 3, encendido: false, cancha: 0, hora: null, paso: "elegir", reserva: null, moviendo: false, bar: [2, 0, 0], cobrado: null, resultado: null, confirmado: false, contado: null, cerrada: false };
 const llamado = () => E.nombre || "Tu complejo";
 const hoy = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "numeric" }).format(new Date()).replace(",", "");
 
@@ -23,7 +23,7 @@ const entro = () => { let t = 0; for (let c = 0; c < E.n; c++) for (const h of H
 
 // ---------- la cancha de fondo ----------
 let M = null;
-const prendidas = () => { if (acto === "empezar") return [[], [], [0], [...Array(E.n).keys()]][puesta]; if (!(E.encendido || E.eligio) || (E.cerrada && acto === "caja")) return []; const t = [...Array(E.n).keys()]; return enJugador && !E.reserva ? t.filter((i) => i !== E.cancha) : t; };
+const prendidas = () => { if (acto === "empezar") return [[], [], [0], [...Array(E.n).keys()]][puesta]; if (!E.encendido || (E.cerrada && acto === "caja")) return []; const t = [...Array(E.n).keys()]; return enJugador && !E.reserva ? t.filter((i) => i !== E.cancha) : t; };
 let enJugador = false, acto = "apertura", porVer = false, seVe = false, puesta = 0;
 const luces = () => { M?.encender(prendidas(), acto === "empezar" ? puesta > 0 : E.encendido && !(E.cerrada && acto === "caja")); };
 const PUESTA = $$(".pasos li"), secPuesta = $("#empezar");
@@ -45,7 +45,8 @@ function recorrer() {
   let i = 0; while (i < tope.length - 1 && y > tope[i + 1] - a * .95) i++; const k = i ? Math.max(0, Math.min(1, (y - (tope[i] - a * .95)) / (a * .75))) : 0;
   M?.ver(VISTAS[Math.max(0, i - 1)][1], VISTAS[i][1], k);
   let q = 0; while (q < tope.length - 1 && y > tope[q + 1] - a * .5) q++; const ahora = VISTAS[q][0], cambio = ahora !== acto; acto = ahora; document.documentElement.dataset.acto = acto;
-  if (cambio && acto !== "apertura" && !E.encendido) encender();
+  // mientras escribe, un corrimiento por el teclado no enciende: hace falta bajar de verdad
+  if (acto !== "apertura" && !E.encendido && (!forma.contains(document.activeElement) || y > tope[1] - a * .15)) encender();
   // la puesta en marcha: datos, cartel, una cancha de prueba, todo prendido
   const av = Math.max(0, Math.min(.9999, (y - tope[6]) / (secPuesta.offsetHeight - a))) * 4, pu = Math.floor(av);
   PUESTA[pu].style.setProperty("--av", (av - pu).toFixed(3)); if (pu !== puesta || cambio) { puesta = pu; PUESTA.forEach((e, i) => { e.classList.toggle("esta", i === pu); e.classList.toggle("fue", i < pu); }); $("#bajar").classList.toggle("fin", pu === PUESTA.length - 1); if (acto === "empezar") luces(); }
@@ -65,7 +66,7 @@ $("#n" + E.n).checked = $("#m" + E.n).checked = true;
 campo.addEventListener("input", () => { E.nombre = campo.value.trim().replace(/\s+/g, " "); M?.escribir(E.nombre); nombrar(); });
 // Se elige arriba o en el precio: las dos listas y la escena van siempre juntas, y la pantalla no se corre de lugar.
 function cambiarCanchas(n, donde) {
-  const y = donde.getBoundingClientRect().top; otraNoche(); E.eligio = true; E.n = n; $("#n" + n).checked = $("#m" + n).checked = true; E.cancha = Math.min(E.cancha, E.n - 1); fin(); M?.canchas(E.n); M?.enfocar(E.cancha); luces(); telefono(); agenda(); nombrar();
+  const y = donde.getBoundingClientRect().top; otraNoche(); E.n = n; $("#n" + n).checked = $("#m" + n).checked = true; E.cancha = Math.min(E.cancha, E.n - 1); fin(); M?.canchas(E.n); M?.enfocar(E.cancha); luces(); telefono(); agenda(); nombrar();
   if (E.encendido) $("#listo-t").textContent = cartel();
   const d = donde.getBoundingClientRect().top - y; if (Math.abs(d) > 1) scrollBy({ top: d, behavior: "instant" });
 }

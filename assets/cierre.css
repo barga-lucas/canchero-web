@@ -18,3 +18,7 @@ html:not(.lista) .ca-paso{transition:none!important}
 @media(prefers-reduced-motion:reduce){.js .ca-paso{transform:none!important}}
 .ajusta .ca-uno .baja{display:none}
 .ca-uno .baja{text-wrap:balance}
+
+/* Celular: letra más chica y la cancha a la vista entre el texto y el número. */
+@media(max-width:760px) and (min-height:561px){.ca-paso h1,.ca-paso h2{font-size:calc(clamp(28px,8.2vw,34px)*var(--f,1));line-height:1.08}.js .ca-paso{top:78px}.ca-uno .baja{margin:10px 0 16px}.ca-mov{margin-top:12px;font-size:16px}.ca-mov b{font-size:24px;margin-bottom:4px}.ca-total span{font-size:15px;padding-bottom:4px}.ca-total b{font-size:calc(17vw*var(--f,1))}.ca-fin{align-content:start}.ca-fin .fila{margin-top:var(--aire)}.ca-fin .baja{margin:10px 0 0}.ca-claro{padding:0 16px;border-radius:18px;background:rgba(5,13,11,.82)}.ca-claro div{padding:14px 0}.ca-claro div:first-child{border-top:0}.ca-claro div:last-child{border-bottom:0}.ca-claro dt{font-size:17px}.ca-claro dd{font-size:15px}
+  [data-acto=noche] .velo{background:linear-gradient(180deg,rgba(5,13,11,.9) 0,rgba(5,13,11,.78) 30%,transparent 47%),linear-gradient(0deg,rgba(5,13,11,.8) 0,transparent 30%)!important}}
