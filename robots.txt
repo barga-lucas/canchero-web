@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /panel/
+Disallow: /cuenta/
+Disallow: /api/
+
 Sitemap: https://micanchero.com/sitemap.xml
