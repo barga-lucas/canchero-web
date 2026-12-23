@@ -1,0 +1,22 @@
+/* Páginas de cada proyecto: el complejo se enciende con su nombre y su página se recorre dentro de un celular. */
+.py-ap{flex-direction:column;justify-content:center;align-items:flex-start;gap:30px}.py-t h1{max-width:12ch}.py-t .baja{margin-top:22px;color:#dbe8e0}
+.cierre.py-fin{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.py-fin .baja,.py-fin .fila,.py-fin .fina{width:auto;max-width:46ch}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.fina a{color:var(--claro);text-underline-offset:4px}
+.py-fijo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px clamp(32px,7vw,130px);align-items:center;padding:72px clamp(32px,11vw,220px) 72px var(--borde)}
+.py-paso h2{max-width:11ch}.py-paso .baja{margin-top:20px;color:#dbe8e0}.py-paso+.py-paso{margin-top:48px}
+.py-tel{position:relative}.py-tel .tel-p{height:min(690px,76vh);display:block;overflow:auto}.py-tel img{display:block;width:100%;height:auto}
+.js .py-viaje{height:430vh}.js .py-fijo{position:sticky;top:0;height:100vh;height:100svh;padding-block:0;overflow:hidden}.js .py-pasos{position:relative;align-self:stretch}
+.js .py-paso{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(34px);transition:opacity .28s,transform .28s,visibility 0s .28s}.js .py-paso.fue{transform:translateY(-34px)}.js .py-paso.esta{opacity:1;visibility:visible;transform:none;transition:opacity .5s .16s,transform .7s .16s cubic-bezier(.16,1,.3,1),visibility 0s .16s}
+.js .py-tel .tel-p{overflow:hidden}.js .py-tel img{will-change:transform}
+[data-acto=viaje] .velo{background-color:rgba(5,13,11,.34)}
+html:not(.lista) .py-paso{transition:none!important}
+@media(max-width:1023px){.py-fijo{padding-right:var(--borde)}}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+  .js .py-fijo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;justify-items:center;padding:0 var(--borde)}.js .py-pasos{width:100%;height:clamp(196px,31svh,320px)}.js .py-paso{justify-content:flex-start;padding-top:clamp(30px,8svh,84px)}.py-paso h2{max-width:16ch}.py-paso .baja{margin-top:8px}
+  .js .py-tel{width:min(66vw,46svh,400px);height:calc(100% + 40px);align-self:start}.js .py-tel .tel-p{height:100%}
+  .py-tel{width:min(100%,300px)}
+  html[data-acto=viaje] .velo{background:linear-gradient(180deg,rgba(5,13,11,.94) 0,rgba(5,13,11,.86) 25%,transparent 46%)!important}
+}
+@media(max-width:760px) and (min-height:561px){.py-ap{justify-content:space-between}.py-t .baja{margin-top:12px}.py-ap .bt{width:calc(100% - 66px);min-height:54px}.py-ap{padding-bottom:16px}.py-t h1{font-size:clamp(28px,8vw,34px);max-width:none}.py-fin h2{font-size:clamp(28px,8vw,34px)}.cierre.py-fin .baja{margin:10px 0 0}.py-fin .bt{margin-top:0}.cierre.py-fin{align-items:stretch}.py-fin .fila{margin-top:var(--aire);justify-content:center}.py-fin .grande{width:100%}.py-fin .fina{padding-right:62px;font-size:14px}}
+@media(max-height:560px){.py-ap{gap:16px}.py-t .baja{margin-top:10px}.py-tel .tel-p{height:calc(100svh - 40px)}.py-tel{width:min(300px,40vw)}.py-paso h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.js .py-paso{transform:none!important}}
