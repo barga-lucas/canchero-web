@@ -220,3 +220,10 @@ $("#ju-baja").textContent = "Esto ve tu jugador en el celular. Elegí un horario
 nombrar(); telefono(); agenda(); equipos(); recorrer();
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("lista")));
 if (document.readyState === "complete") montar(); else addEventListener("load", () => setTimeout(montar, 60));
+
+// ---- cuenta regresiva al 2 de enero de 2027 (hora de Argentina): al llegar a cero se va sola ----
+{
+  const fin = Date.parse("2027-01-02T00:00:00-03:00"), caja = $("#cuenta"), dos = (n) => String(n).padStart(2, "0"), pon = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
+  const marca = () => { const f = Math.floor((fin - Date.now()) / 1000); if (f <= 0) { caja.remove(); clearInterval(cada); return; } pon("#cu-d", String(Math.floor(f / 86400))); pon("#cu-h", dos(Math.floor(f / 3600) % 24)); pon("#cu-m", dos(Math.floor(f / 60) % 60)); if (!quieto && !pausa) pon("#cu-s", dos(f % 60)); caja.classList.toggle("sin-seg", quieto); caja.hidden = false; };
+  const cada = setInterval(() => { if (!document.hidden) marca(); }, 1000); marca();
+}
