@@ -1,8 +1,8 @@
 // Cierre de caja: al bajar pasa la noche. Cada movimiento cambia el número, y al final se cuenta y se apagan las luces.
+import { cajaAbierta, cajaCerrada, el, HOY, pesos } from "./panel-real.js";
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
-const el = (t, p = {}, ...h) => { const e = document.createElement(t); for (const [k, v] of Object.entries(p)) k === "class" ? (e.className = v) : k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); e.append(...h.filter(Boolean)); return e; };
-const pesos = (n) => "$" + n.toLocaleString("es-AR"), calma = matchMedia("(prefers-reduced-motion:reduce)");
-let M = null, quieto = calma.matches, pausa = false, paso = 0, acto = "", cerrada = false, contado = null;
+const calma = matchMedia("(prefers-reduced-motion:reduce)");
+let M = null, quieto = calma.matches, pausa = false, paso = 0, acto = "", cerrada = false, conteo = {};
 const PASOS = $$(".ca-paso").map((e) => ({ e, suma: +e.dataset.suma, vista: e.dataset.vista, cancha: +e.dataset.cancha, luces: [...e.dataset.luces].map(Number) }));
 const hasta = (i) => PASOS.slice(0, i + 1).reduce((n, p) => n + p.suma, 0), TOTAL = hasta(PASOS.length - 1);
 document.documentElement.classList.add("js");
@@ -20,7 +20,8 @@ function ir(i) {
 }
 
 // ---------- la cancha ----------
-const luces = () => M?.encender(cerrada && acto !== "noche" ? [] : acto === "noche" ? PASOS[paso].luces : [0, 1, 2], !(cerrada && acto !== "noche"));
+// Las canchas que terminan quedan tenues, no a oscuras: todo se apaga recién al cerrar la caja.
+const luces = () => { const no = cerrada && acto !== "noche"; M?.encender(no ? [] : acto === "noche" ? PASOS[paso].luces : [0, 1, 2], !no, no ? 0 : .6); };
 const noche = $("#noche"), secCaja = $("#caja"), fin = $("#fin");
 function recorrer() {
   const a = innerHeight, n = noche.getBoundingClientRect(), c = secCaja.getBoundingClientRect().top, f = fin.getBoundingClientRect().top;
@@ -48,19 +49,16 @@ $("#pausa").addEventListener("click", (e) => { pausa = !pausa; const b = e.curre
 calma.addEventListener("change", () => { quieto = calma.matches; M?.calma(quieto); $("#pausa").hidden = quieto || !M; recorrer(); });
 
 // ---------- contar y cerrar ----------
-const TOPE = 1e9, hay = () => contado ?? TOTAL, mal = () => (Number.isNaN(hay()) ? "Escribí cuánto contaste. Puede ser $0." : hay() > TOPE ? "Ese número es demasiado grande." : ""), dif = () => hay() - TOTAL;
-const veredicto = () => mal() || (dif() === 0 ? "Está justo." : `${dif() < 0 ? "Faltan" : "Sobran"} ${pesos(Math.abs(dif()))}.`);
+const CAJA = { inicial: 20000, cobros: 88500, gastos: 9000 };
 function cierre(enfoque) {
   const g = $("#cj"); g.classList.toggle("cerrada", cerrada);
   if (!cerrada) {
-    const v = el("p", { class: "cj-v" + (dif() ? " mal" : ""), role: "status" }, veredicto());
-    const i = el("input", { id: "contado", type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "16", value: Number.isNaN(hay()) ? "" : hay().toLocaleString("es-AR"), onfocus: () => i.select(), oninput: () => { const resta = i.value.length - i.selectionEnd, n = i.value.replace(/,.*$/, "").replace(/\D/g, ""); contado = n ? +n : NaN; i.value = n ? contado.toLocaleString("es-AR") : ""; const x = Math.max(0, i.value.length - resta); i.setSelectionRange(x, x); v.textContent = veredicto(); v.classList.toggle("mal", dif() !== 0); } });
-    g.replaceChildren(el("div", { class: "cj-a" }, el("p", {}, "Tendría que haber en efectivo"), el("b", { class: "cj-n" }, pesos(TOTAL)), el("dl", {}, ...[["Había al arrancar", pesos(20000)], ["Cobros en efectivo", "+" + pesos(88500)], ["Gastos en efectivo", "−" + pesos(9000)]].map(([a, b]) => el("div", {}, el("dt", {}, a), el("dd", {}, b))))),
-      el("form", { class: "cj-b", onsubmit: (e) => { e.preventDefault(); if (mal()) return i.focus(); cerrada = true; luces(); cierre("#cj-t"); } }, el("label", { for: "contado" }, "Cuánto efectivo contaste"), el("div", { class: "cj-i" }, el("span", { "aria-hidden": "true" }, "$"), i), v, el("button", { class: "bt verde", type: "submit" }, "Cerrar la caja"), el("small", {}, "Caja de ejemplo")));
+    g.replaceChildren(...cajaAbierta({ ...CAJA, v: conteo, desde: `Sólo efectivo, desde hoy, ${HOY} a las 06:00.`, cerrar: () => { cerrada = true; luces(); cierre("#cj-t"); } }));
     $("#cj-baja").replaceChildren(el("p", { class: "baja" }, "Es el número que viste armarse. Probá poner de menos y después cerrá."));
   } else {
-    g.replaceChildren(el("p", { class: "cj-f" + (dif() ? " mal" : ""), id: "cj-t", tabindex: "-1" }, veredicto()), el("h3", {}, "Quién hizo cada cosa"), el("ul", { class: "cj-q" }, ...[["20:55", "Ana", "Cobró $45.000 en efectivo"], ["21:20", "Ana", "Vendió 3 gaseosas"], ["21:55", "Ana", "Anotó una transferencia de $31.500"], ["22:30", "Ana", "Anotó $9.000 de hielo"], ["23:55", "Ana", "Cobró $31.500 en efectivo"], ["01:00", "Vos", `Cerraste con ${pesos(hay())}`]].map(([h, q, x]) => el("li", {}, el("span", {}, h), el("b", {}, q), el("span", {}, x)))));
-    $("#cj-baja").replaceChildren(el("p", { class: "baja" }, dif() ? "Queda anotada la diferencia y quién cerró." : "Caja cerrada. Luces apagadas."), el("div", { class: "fila" }, el("button", { class: "bt borde", type: "button", onclick: () => { cerrada = false; luces(); cierre("#contado"); } }, "Abrir de nuevo")));
+    // Entró en caja suma todos los medios: el efectivo y la transferencia de Martín.
+    g.replaceChildren(...cajaCerrada({ ...CAJA, nombre: "Tu complejo", entro: CAJA.cobros + 31500, v: conteo, quien: "Ana", anular: () => { cerrada = false; luces(); cierre("#contado"); } }));
+    $("#cj-baja").replaceChildren(el("p", { class: "baja" }, conteo.contado !== TOTAL ? "Queda anotada la diferencia y quién cerró." : "Caja cerrada. Luces apagadas."));
   }
   if (enfoque) { $(enfoque, g)?.focus({ preventScroll: true }); if (innerWidth < 1024) secCaja.scrollIntoView({ behavior: "instant", block: "start" }); }
 }
