@@ -53,8 +53,9 @@ function recorrer() {
   // la puesta en marcha: datos, cartel, una cancha de prueba, todo prendido
   const av = Math.max(0, Math.min(.9999, (y - tope[6]) / (secPuesta.offsetHeight - a))) * 4, pu = Math.floor(av);
   PUESTA[pu].style.setProperty("--av", (av - pu).toFixed(3)); if (pu !== puesta || cambio) { puesta = pu; PUESTA.forEach((e, i) => { e.classList.toggle("esta", i === pu); e.classList.toggle("fue", i < pu); }); $("#bajar").classList.toggle("fin", pu === PUESTA.length - 1); luces(); }
-  M?.andar(!document.hidden && !pausa);
+  M?.detras(acto === "panel" || acto === "proyectos"); M?.andar(!document.hidden && !pausa);
 }
+addEventListener("pointerdown", () => M?.respiro(450), { passive: true }); for (const li of $$(".demos li")) li.addEventListener("pointerover", () => M?.respiro(550), { passive: true });
 let pedido = 0; addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; recorrer(); }); }, { passive: true });
 
 document.addEventListener("visibilitychange", recorrer);
@@ -180,17 +181,27 @@ function cobrar(medio) { const monto = falta(); if (!E.reserva) { turnoPago++; c
 function deshacer() { E.cobrado = null; if (E.reserva?.ejemplo) { E.reserva = null; E.paso = "elegir"; E.hora = null; fin(); } tocoCaja(); $("#ticket .rp-medios button")?.focus({ preventScroll: true }); }
 function tocoCaja() { if (E.cerrada) E.reabierta = true; E.cerrada = false; luces(); agenda(); telefono(); }
 let vaFalta = null;
+// La agenda y la caja, que no están a la vista, se ponen al día cuando la persona deja de tocar.
+let atraso = 0, sinBar = false; const alDia = () => { clearTimeout(atraso); atraso = setTimeout(() => { sinBar = true; agenda(); sinBar = false; }, 450); };
 function bar(enfoque) {
-  const T = turno(), f = falta(), cancha = E.cobrado ? 0 : PRECIO - anticipo(), num = saldo(), suma = (i, d) => { E.bar[i] += d; const foco = d < 0 && !E.bar[i] ? `[data-mas="${i}"]` : `[data-${d < 0 ? "x" : "mas"}="${i}"]`; agenda(); $(foco, $("#ba-cobro"))?.focus({ preventScroll: true }); };
+  if (sinBar) return;
+  const T = turno(), suma = (i, d) => { E.bar[i] += d; marcar(i); if (d < 0 && !E.bar[i]) $(`[data-mas="${i}"]`).focus({ preventScroll: true }); ticket(); alDia(); };
   $("#ba-hora").textContent = `${T.h}:50`; $("#eq-hora").textContent = `${dos(T.h + 1)}:00`;
   // A la izquierda, el mostrador; a la derecha, la ficha del turno con su cobro.
-  $("#ba-cobro").replaceChildren(el("p", { class: "ba-f" }, E.cobrado ? "Lo que pidieron" : "Tocá lo que piden y queda anotado en el turno."), el("div", { class: "rp-mostrador" }, BAR.map(([n, p, d], i) => el("div", { class: "rp-prod" }, el("button", { type: "button", "data-mas": i, disabled: !!E.cobrado || E.bar[i] > 8, onclick: () => suma(i, 1) }, el("span", { class: "rp-dib" }, ico(d, 40)), el("b", {}, n), el("span", {}, pesos(p))), E.bar[i] > 0 && el("span", { class: "rp-cant" }, el("b", {}, `× ${E.bar[i]}`), !E.cobrado && el("button", { type: "button", "data-x": i, "aria-label": `Sacar ${n}`, onclick: () => suma(i, -1) }, "−"))))));
+  // Al sumar cambian sólo la cantidad y el ticket, en el acto: el botón no se rehace, así ningún toque seguido se pierde.
+  const cant = (i) => E.bar[i] > 0 && el("span", { class: "rp-cant" }, el("b", {}, `× ${E.bar[i]}`), !E.cobrado && el("button", { type: "button", "data-x": i, "aria-label": `Sacar ${BAR[i][0]}`, onclick: () => suma(i, -1) }, "−"));
+  const marcar = (i) => { const p = $(`[data-mas="${i}"]`).parentNode, q = $(".rp-cant", p); $("[data-mas]", p).disabled = !!E.cobrado || E.bar[i] > 8; if (q && E.bar[i]) $("b", q).textContent = `× ${E.bar[i]}`; else { q?.remove(); const n = cant(i); if (n) p.append(n); } };
+  $("#ba-cobro").replaceChildren(el("p", { class: "ba-f" }, E.cobrado ? "Lo que pidieron" : "Tocá lo que piden y queda anotado en el turno."), el("div", { class: "rp-mostrador" }, BAR.map(([n, p, d], i) => el("div", { class: "rp-prod" }, el("button", { type: "button", "data-mas": i, disabled: !!E.cobrado || E.bar[i] > 8, onclick: () => suma(i, 1) }, el("span", { class: "rp-dib" }, ico(d, 40)), el("b", {}, n), el("span", {}, pesos(p))), cant(i)))));
+  ticket(enfoque);
+}
+function ticket(enfoque) {
+  const T = turno(), f = falta(), cancha = E.cobrado ? 0 : PRECIO - anticipo(), num = saldo();
   $("#ticket").replaceChildren(...[E.cobrado && el("p", { class: "rp-ok", id: "ba-ok", tabindex: "-1", role: "status" }, ico("listo"), el("span", {}, el("b", {}, "Cobro anotado."), ` ${pesos(E.cobrado.monto)} en ${E.cobrado.medio.toLowerCase()}. El turno está pago.`)), ...cabeza(T), num,
     delBar() > 0 && !E.cobrado && el("dl", {}, el("div", {}, el("dt", {}, "Cancha"), el("dd", {}, pesos(cancha))), el("div", {}, el("dt", {}, "Productos"), el("dd", {}, pesos(delBar())))),
     f > 0 && el("div", { class: "rp-cobro" }, el("p", {}, "Cobrar todo ", el("b", {}, pesos(f))), el("div", { class: "rp-medios" }, ["Efectivo", "Transferencia", "Otro"].map((m, i) => el("button", { class: "rp-bt" + (i ? "" : " lleno"), type: "button", onclick: () => cobrar(m) }, m)))),
     !f && el("div", { class: "rp-medios dos" }, el("a", { class: "rp-bt lleno", href: "#equipos" }, "Ver quién ganó"), E.cobrado && el("button", { class: "rp-bt", type: "button", onclick: deshacer }, "Deshacer")), cuentaDe(T), el("small", { class: "rp-ej" }, "Cuenta de ejemplo")].filter(Boolean));
   if (enfoque) $(enfoque, $("#ticket"))?.focus({ preventScroll: true });
-  if (vaFalta !== null && vaFalta !== f) subir($("b", num), vaFalta, f, E.cobrado ? 700 : 280); vaFalta = f;
+  if (E.cobrado && vaFalta !== null && vaFalta !== f) subir($("b", num), vaFalta, f, 500); vaFalta = f;
 }
 function subir(n, de, a, dur) { if (quieto) return void (n.textContent = pesos(a)); const t0 = performance.now(), p = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / dur)); n.textContent = pesos(Math.round((de + (a - de) * (1 - Math.pow(1 - k, 3))) / 100) * 100); if (k < 1 && n.isConnected) requestAnimationFrame(p); }; requestAnimationFrame(p); }
 

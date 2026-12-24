@@ -39,6 +39,8 @@
 .cj.cerrada .rp-placa h3{margin:0 0 14px;font:650 20px/1.2 var(--sora);color:#fff}
 .rp-prod:has(.rp-cant) .rp-dib{justify-items:start;padding-left:16px}.ba-f{color:var(--claro);text-shadow:0 1px 8px #050d0b}
 
+button,a,label{touch-action:manipulation}
+
 /* el celular del jugador */
 .tl-luces{display:flex;gap:4px;margin-top:5px}.tl-luces i{width:7px;height:7px;border-radius:50%;background:#c3cec7}.tl-luces .si{background:#f0b823;box-shadow:0 0 7px 1px rgba(255,205,60,.75)}.tl-h button:disabled{opacity:.62}
 .tl-can{grid-template-columns:repeat(3,1fr);margin:14px 0 0;animation:sube .3s cubic-bezier(.2,.8,.2,1)}.tl-can button{display:grid;align-content:center;gap:1px;min-height:56px;background:#e6f6ea;line-height:1.25}.tl-can b{font-size:14px}.tl-can span{font-size:13px;font-weight:600;color:#125a39}@media(hover:hover){.tl-can button:hover{background:#cfecd7}}
